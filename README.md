@@ -1,46 +1,73 @@
 # Quantitative analysis of spindle and chromosome dynamics in *Pyrrhocoris apterus*
 
+**Current release: v1.1.0** (see [CHANGELOG.md](CHANGELOG.md))
+
 This repository contains the analysis pipeline used in:
 
 > Lindner A\*, Fabig G\*, Okafornta CW, Tulok S, Nobst A, Smýkal V, Doležel D,
-> Paliulis L, Müller-Reichert T (\*joint first authors).
-> "Meiosis I and II share chromosome dynamics distinct from mitosis in the
-> firebug *Pyrrhocoris apterus*."
+> Paliulis LV, Müller-Reichert T (\*joint first authors).
+> "Meiosis I and II share chromosome segregation dynamics distinct from
+> mitosis in the firebug *Pyrrhocoris apterus*." (revised manuscript, under
+> review at *Chromosome Research*)
 
 The pipeline reproduces all quantitative results of the manuscript: distance
-traces (P-P, C-C, P-C), segregation speeds, anaphase A/B contributions, the
-cell-size scaling analysis, and the main and supplementary figures and tables
-(Figs. 1C, 1F, 3C, 4A–F, S1–S4; Tables 1, 2, S1, S2).
+traces (P-P, C-C, P-C), segregation speeds, anaphase A/B components, the
+cell-size scaling analysis, the statistics, and the main and supplementary
+figures and tables (Figs. 2C, 2F, 4C, 5A–F, S1–S4; Tables 1, 2, S1, S2).
 
 ## How it works
 
 Each input CSV is one cell: column 1 = time in seconds (relative to anaphase
 onset), column 2 = distance in µm. For every track, a four-parameter logistic
 is fitted **only** to locate the end of directed movement (95 % of its total
-change); the reported speed is the slope of a linear fit over that movement
+change). The reported speed is the slope of a linear fit over that movement
 window, applied identically to chromosome-to-chromosome (C-C), pole-to-pole
-(P-P) and derived pole-to-chromosome (P-C = (P-P − C-C)/2) distances.
-Anaphase A/B contributions are computed per cell from paired changes in
-distance (B = 100 × ΔP-P/ΔC-C; A = 100 − B). Cell-area matching for the
-scaling analysis pairs each area record to a fitted C-C track by division and
-animal ID, never reusing a track (audited in Table S2).
+(P-P) and derived pole-to-chromosome (P-C = (P-P − C-C)/2) distances. Initial
+and final distances are read from the fitted curve at anaphase onset, d(0),
+and at the last imaged frame, d(t_max).
+
+Anaphase A/B components are computed per cell from paired changes in distance
+(B = 100 × ΔP-P/ΔC-C; A = 100 − B). As a robustness check, the split is
+recomputed over a common time window per cell (`common_window_ab`).
+
+**Statistics.**
+- Pairwise comparisons between divisions (C-C speed, anaphase A component,
+  cell area) use Welch's t-test, confirmed by the Mann–Whitney U test.
+  The three contrasts per measure are Holm-adjusted.
+- Equivalence of C-C speed between meiosis I and II is tested with TOST
+  (margin ±0.2 µm/min).
+- Area × division interaction models (ordinary least squares) are fitted for
+  final P-P and final C-C distance (statsmodels).
+
+**Scaling analysis.** Cell-area records are paired to fitted C-C tracks by
+division and AL number. Where one AL number has several sub-cells within the
+same division, area records are sorted by descending area and assigned to the
+remaining candidate track with the largest fitted final C-C distance. No track
+is reused (audited in Table S2). This rule is deterministic but
+outcome-dependent. Its influence on the within-division R² is quantified by
+random re-assignment of area records within each ambiguous group
+(`pair_sensitivity`, 2,000 permutations).
 
 ## Supplementary tables produced by this pipeline
 
 - **Table S1** (`TableS1_percell.csv` / `.xlsx`): per-cell spindle and
   chromosome dynamics for all analyzed tracks (137 tracks). Contains the
   fitted initial and final distances, the windowed-linear speed, the linear
-  R², and the movement-window start/end times for every C-C, P-P and P-C
-  track.
+  R², the movement-window start/end times and the duration of movement
+  (min) for every C-C, P-P and P-C track.
 - **Table S2** (`TableS2_scaling_match.csv` / `.xlsx`): audit of the matching
   of cell-area records to fitted C-C tracks used in the scaling analysis
-  (Fig. 4D/E). Each area record is paired by division and AL number,
-  disambiguating multiple sub-cells by closest final spindle length, and no
-  track is reused (47 matched cells; two meiosis II cells lack a measured
-  final spindle length in the area file and are flagged).
+  (Fig. 5E/F). Each area record is paired by division and AL number. Multiple
+  sub-cells within one AL number are resolved by descending area matched to
+  descending fitted final C-C distance (outcome-dependent; tested by
+  permutation). No track is reused. 47 cells are matched. Two cells
+  (`AL46_s2` in meiosis I, `AL37_s2_u` in meiosis II) have a chromosome track
+  but no pole track and therefore lack a final P-P value.
+
+Tables 1 and 2 are also written as CSV and Excel files.
 
 **Note:** Table S3 (summary metadata of all data sets used in this study) is
-*not* generated by this pipeline; it is prepared separately and supplied with
+*not* generated by this pipeline. It is prepared separately and supplied with
 the manuscript as a supplementary file.
 
 ## Repository contents
@@ -51,16 +78,17 @@ the manuscript as a supplementary file.
 | `Chr_input_MeiosisI/`, `Pole_input_MeiosisI/` | Per-cell C-C and P-P tracking CSVs, meiosis I |
 | `Chr_input_MeiosisII/`, `Pole_input_MeiosisII/` | Per-cell tracking CSVs, meiosis II |
 | `Chr_input_Mitosis/`, `Pole_input_Mitosis/` | Per-cell tracking CSVs, mitosis |
-| `Cell size overall.xlsx` | Cell areas and measured final spindle lengths |
-| `requirements.txt` | Python dependencies |
+| `Cell size overall.xlsx` | Cell areas and diameters per cell (columns: Dataset, Cell area, Cell diameter, Division) |
+| `requirements.txt` | Python dependencies with pinned versions |
+| `CHANGELOG.md` | Version history |
 | `LICENSE` | MIT license for the code |
 | `.gitignore` | Excludes generated outputs from version control |
 
 ## Requirements
 
-- Python 3.12
-- numpy, pandas, scipy, matplotlib, openpyxl, xlsxwriter, jupyter
-  (see `requirements.txt`)
+- Python 3.12.9
+- numpy, pandas, scipy, statsmodels, matplotlib, openpyxl, XlsxWriter, jupyter
+  (exact versions in `requirements.txt`)
 
 ## How to run
 
@@ -73,33 +101,37 @@ the manuscript as a supplementary file.
    ```bash
    jupyter notebook Analysis_Firebug_spindles.ipynb
    ```
-4. Run all cells (Kernel → Restart & Run All).
+4. Run all cells (**Kernel → Restart & Run All**).
 
 All figures (PDF, 300 dpi, editable text) and tables (CSV + XLSX) are written
-to `pipeline_output/figures/`. The notebook is self-contained: no paths need
-to be edited, provided the folder structure above is preserved.
+to `pipeline_output_v5/figures/`. The notebook is self-contained: no paths
+need to be edited, provided the folder structure above is preserved. The last
+cell prints the software versions used.
 
 ## Data provenance
 
 Tracking data were extracted from phase-contrast time-lapse recordings of
-spermatocytes/spermatogonia as described in the Methods section of the
+spermatocytes and spermatogonia as described in the Methods section of the
 manuscript (manual pole tracking in FIJI; kymograph generation with
 "Kymograph generation for 3D image", Okafornta 2025, Zenodo). Pixel size:
-0.0454 µm/pixel. In total: 20 meiosis I cells, 20 meiosis II cells, 7 mitotic
-cells (137 fitted tracks).
+0.0454 µm/pixel. In total: 20 meiosis I cells, 20 meiosis II cells and 7
+mitotic cells (137 fitted tracks). Raw images, extended-depth-of-focus
+projections and kymographs are available through OMERO:
+https://omero.med.tu-dresden.de/webclient/?show=project-2201
 
 ## Citation
 
-If you use this code or data, please cite the Zenodo DOI:
-[DOI to be inserted after publishing on Zenodo]
+If you use this code or data, please cite the Zenodo DOI of the version you
+used:
+[DOI of v1.1.0 to be inserted after publishing the release on Zenodo]
 
 ## License
 
 Code: MIT License (see `LICENSE`).
-Data: [CC-BY 4.0].
+Data: CC-BY 4.0.
 
 ## Funding
 
 Deutsche Forschungsgemeinschaft (DFG, grant number 258577783).
 Deutsche Forschungsgemeinschaft (DFG, grant number 282354882).
-Simons Foundation (CCBx program, SF 1157392.)
+Simons Foundation (CCBx program, SF 1157392).
