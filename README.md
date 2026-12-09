@@ -123,7 +123,7 @@ https://omero.med.tu-dresden.de/webclient/?show=project-2201
 
 If you use this code or data, please cite the Zenodo DOI of the version you
 used:
-[DOI of v1.1.0 to be inserted after publishing the release on Zenodo]
+[10.5281/zenodo.25024659](https://doi.org/10.5281/zenodo.25024659)
 
 ## License
 
