@@ -1,6 +1,6 @@
 # Quantitative analysis of spindle and chromosome dynamics in *Pyrrhocoris apterus*
 
-**Current release: v1.2.0** (see [CHANGELOG.md](CHANGELOG.md))
+**Current release: v1.2.1** (see [CHANGELOG.md](CHANGELOG.md))
 
 This repository contains the analysis pipeline used in:
 
@@ -122,7 +122,7 @@ https://omero.med.tu-dresden.de/webclient/?show=project-2201
 ## Citation
 
 If you use this code or data, please cite the Zenodo DOI of the version you
-used: https://doi.org/10.5281/zenodo.25070410
+used: https://doi.org/10.5281/zenodo.25073319
 
 ## License
 
