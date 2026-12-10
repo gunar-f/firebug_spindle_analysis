@@ -113,8 +113,8 @@ versions used.
 Tracking data were extracted from phase-contrast time-lapse recordings of
 spermatocytes and spermatogonia as described in the Methods section of the
 manuscript (manual pole tracking in FIJI; kymograph generation with
-"Kymograph generation for 3D image", Okafornta 2025, Zenodo). Pixel size:
-0.0454 µm/pixel. In total: 20 meiosis I cells, 20 meiosis II cells and 7
+"Kymograph generation for 3D image", Okafornta 2025, https://doi.org/10.5281/zenodo.15010690). 
+Pixel size: 0.0454 µm/pixel. In total: 20 meiosis I cells, 20 meiosis II cells and 7
 mitotic cells (137 fitted tracks). Raw images, extended-depth-of-focus
 projections and kymographs are available through OMERO:
 https://omero.med.tu-dresden.de/webclient/?show=project-2201
@@ -122,8 +122,7 @@ https://omero.med.tu-dresden.de/webclient/?show=project-2201
 ## Citation
 
 If you use this code or data, please cite the Zenodo DOI of the version you
-used:
-[DOI of v1.2.0 to be inserted after the Zenodo record is created]
+used: https://doi.org/10.5281/zenodo.25070410
 
 ## License
 

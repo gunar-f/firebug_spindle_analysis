@@ -21,7 +21,7 @@ authors:
 version: v1.2.0
 date-released: "2026-12-10"
 license: MIT
-doi: "10.5281/zenodo.xxx"
+doi: "10.5281/zenodo.25070410"
 abstract: >-
   Python notebook implementing the uniform windowed-linear speed analysis
   (bounded-logistic window finder + linear regression) for pole-to-pole,
